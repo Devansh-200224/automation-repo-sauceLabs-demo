@@ -11,8 +11,7 @@ export class ProductsPage {
   private readonly productNames: Locator;
   private readonly sortDropdown: Locator;
 
-  // No `this.page` field: this class only needs the page to build its locators.
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.title = page.locator('.title');
     this.cartLink = page.locator('.shopping_cart_link');
     this.cartBadge = page.locator('.shopping_cart_badge');
@@ -67,5 +66,57 @@ export class ProductsPage {
   async productNamesInOrder(): Promise<string[]> {
     const names = await this.productNames.allTextContents();
     return names.map((name) => normalizeText(name));
+  }
+
+  /** Prices from top to bottom, parsed from "$7.99" to 7.99. */
+  async productPricesInOrder(): Promise<number[]> {
+    const prices = await this.page.locator('.inventory_item_price').allTextContents();
+    return prices.map((price) => Number(normalizeText(price).replace('$', '')));
+  }
+
+  private cardFor(productName: string): Locator {
+    return this.productCards.filter({
+      has: this.page.locator('.inventory_item_name', { hasText: productName }),
+    });
+  }
+
+  private addToCartButton(productName: string): Locator {
+    return this.cardFor(productName).getByRole('button', { name: 'Add to cart' });
+  }
+
+  private removeButton(productName: string): Locator {
+    return this.cardFor(productName).getByRole('button', { name: 'Remove' });
+  }
+
+  async addToCart(productName: string): Promise<void> {
+    await this.addToCartButton(productName).click();
+  }
+
+  async removeFromCart(productName: string): Promise<void> {
+    await this.removeButton(productName).click();
+  }
+
+  async isRemoveShown(productName: string): Promise<boolean> {
+    return this.removeButton(productName).isVisible();
+  }
+
+  async isAddToCartShown(productName: string): Promise<boolean> {
+    return this.addToCartButton(productName).isVisible();
+  }
+
+  async productDescription(productName: string): Promise<string> {
+    return normalizeText(
+      await this.cardFor(productName).locator('.inventory_item_desc').textContent()
+    );
+  }
+
+  async productPrice(productName: string): Promise<string> {
+    return normalizeText(
+      await this.cardFor(productName).locator('.inventory_item_price').textContent()
+    );
+  }
+
+  async openProduct(productName: string): Promise<void> {
+    await this.cardFor(productName).locator('.inventory_item_name').click();
   }
 }
