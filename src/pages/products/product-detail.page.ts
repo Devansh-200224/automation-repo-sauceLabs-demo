@@ -9,7 +9,7 @@ export class ProductDetailPage {
   private readonly price: Locator;
   private readonly backButton: Locator;
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     this.name = page.locator('[data-test="inventory-item-name"]');
     this.description = page.locator('[data-test="inventory-item-desc"]');
     this.price = page.locator('[data-test="inventory-item-price"]');
@@ -17,6 +17,10 @@ export class ProductDetailPage {
   }
 
   async waitUntilLoaded(timeout?: number): Promise<void> {
+    // The list cards share the name data-test, and the URL changes before the view renders,
+    // so wait for the detail-only Back button and URL first.
+    await this.page.waitForURL(/inventory-item\.html/, { timeout });
+    await this.backButton.waitFor({ state: 'visible', timeout });
     await this.name.waitFor({ state: 'visible', timeout });
   }
 
