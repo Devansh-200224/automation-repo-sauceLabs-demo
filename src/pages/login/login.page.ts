@@ -47,4 +47,16 @@ export class LoginPage {
   async dismissError(): Promise<void> {
     await this.errorDismissButton.click();
   }
+
+  async isErrorDismissButtonShown(): Promise<boolean> {
+    return this.errorDismissButton.isVisible();
+  }
+
+  async isLoginFormUsable(): Promise<boolean> {
+    return (
+      (await this.usernameInput.isEditable()) &&
+      (await this.passwordInput.isEditable()) &&
+      (await this.loginButton.isEnabled())
+    );
+  }
 }
