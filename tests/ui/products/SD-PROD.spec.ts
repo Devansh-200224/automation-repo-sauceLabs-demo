@@ -135,4 +135,38 @@ test.describe('SD-PROD — Swag Labs products', () => {
     expect.soft(await app.products.productButtonLabel(td.product1!)).toBe('Add to cart');
     expect.soft(await app.products.isCartBadgeShown()).toBe(false);
   });
+
+  test('SD-PROD-08 Open a product detail page and return to the list', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-PROD-08');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    const listed = await app.products.productCardDetails(td.product1!);
+
+    // 2. Click the name of the product given in the data set.
+    await app.products.openProduct(td.product1!);
+    await app.productDetail.waitUntilLoaded();
+
+    // 3. Read the product name, description and price on the detail page.
+    const detailName = await app.productDetail.productName();
+    const detailDescription = await app.productDetail.productDescription();
+    const detailPrice = await app.productDetail.productPrice();
+    await shot.capture('Product detail page');
+
+    // 4. Click Back to products.
+    await app.productDetail.backToProductList();
+    await app.products.waitUntilLoaded();
+    await shot.capture('Products page after Back to products');
+
+    expect.soft(detailName).toBe(listed.name);
+    expect.soft(detailDescription).toBe(listed.description);
+    expect.soft(detailPrice).toBe(listed.price);
+    expect.soft(await app.products.heading()).toBe('Products');
+  });
 });
