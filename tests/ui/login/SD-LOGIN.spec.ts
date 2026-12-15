@@ -49,4 +49,13 @@ test.describe('SD-LOGIN — Swag Labs sign-in', () => {
 
     expect.soft(await app.login.errorText()).toBe('Epic sadface: Username is required');
   });
+
+  test('SD-LOGIN-05 Password is mandatory', async ({ app, data, shot }) => {
+    const td = data('SD-LOGIN-05');
+
+    await app.login.signIn(td.loginRole);
+    await shot.capture('Password required error');
+
+    expect.soft(await app.login.errorText()).toBe('Epic sadface: Password is required');
+  });
 });
