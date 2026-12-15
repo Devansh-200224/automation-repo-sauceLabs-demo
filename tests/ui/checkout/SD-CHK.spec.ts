@@ -33,4 +33,36 @@ test.describe('SD-CHK — Swag Labs checkout', () => {
 
     expect.soft(await app.checkoutOverview.heading()).toBe('Checkout: Overview');
   });
+
+  test('SD-CHK-02 First name is mandatory on the customer information form', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-CHK-02');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Add the product named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+
+    // 3. Open the cart and click Checkout.
+    await app.products.openCart();
+    await app.cart.waitUntilLoaded();
+    await app.cart.checkout();
+    await app.checkoutInfo.waitUntilLoaded();
+
+    // 4. Leave First Name empty and enter the last name and postal code from the data set.
+    await app.checkoutInfo.fillLastName(td.lastName!);
+    await app.checkoutInfo.fillPostalCode(td.postalCode!);
+
+    // 5. Click Continue.
+    await app.checkoutInfo.continueCheckout();
+    await shot.capture('Checkout info first name required');
+
+    expect.soft(await app.checkoutInfo.errorText()).toBe('Error: First Name is required');
+    expect.soft(await app.checkoutInfo.heading()).toBe('Checkout: Your Information');
+  });
 });
