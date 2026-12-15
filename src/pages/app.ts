@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 
 import { LoginPage } from './login/login.page';
-import { ProductDetailPage } from './products/product-detail.page';
 import { ProductsPage } from './products/products.page';
 
 /**
@@ -14,12 +13,10 @@ import { ProductsPage } from './products/products.page';
 export class App {
   readonly login: LoginPage;
   readonly products: ProductsPage;
-  readonly productDetail: ProductDetailPage;
 
   constructor(readonly page: Page) {
     this.login = new LoginPage(page);
     this.products = new ProductsPage(page);
-    this.productDetail = new ProductDetailPage(page);
   }
 
   /** Opens the application at its base URL on the sign-in page. */
