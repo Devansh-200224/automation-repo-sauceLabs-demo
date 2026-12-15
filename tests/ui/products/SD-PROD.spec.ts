@@ -18,4 +18,21 @@ test.describe('SD-PROD — Swag Labs products', () => {
     expect.soft(await app.products.productCount()).toBe(6);
     expect.soft(await app.products.everyProductShowsNameDescriptionPriceAndAddButton()).toBe(true);
   });
+
+  test('SD-PROD-02 Sort the products by name A to Z', async ({ app, data, shot }) => {
+    const td = data('SD-PROD-02');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Select the sort option from the data set in the sort dropdown.
+    await app.products.selectSortOption(td.sortOption!);
+
+    // 3. Read the first and the last product name in the list.
+    await shot.capture('Products sorted Name A to Z');
+
+    expect.soft(await app.products.firstProductName()).toBe(td.firstListedProduct!);
+    expect.soft(await app.products.lastProductName()).toBe(td.lastListedProduct!);
+  });
 });
