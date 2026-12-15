@@ -113,4 +113,26 @@ test.describe('SD-PROD — Swag Labs products', () => {
     expect.soft(await app.products.productButtonLabel(td.product1!)).toBe('Remove');
     expect.soft(await app.products.cartCount()).toBe(1);
   });
+
+  test('SD-PROD-07 Remove a product from the cart on the products page', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-PROD-07');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Click Add to cart on the product named in the data set.
+    await app.products.addToCart(td.product1!);
+
+    // 3. Click Remove on the same product.
+    await app.products.removeFromCart(td.product1!);
+    await shot.capture('Product removed from cart on products page');
+
+    expect.soft(await app.products.productButtonLabel(td.product1!)).toBe('Add to cart');
+    expect.soft(await app.products.isCartBadgeShown()).toBe(false);
+  });
 });
