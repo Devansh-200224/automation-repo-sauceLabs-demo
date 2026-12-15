@@ -1,0 +1,35 @@
+import { expect, test } from '@fixtures/test';
+
+test.describe('SD-CART — Swag Labs cart', () => {
+  test.beforeEach(async ({ app }) => {
+    await app.open();
+  });
+
+  test('SD-CART-01 Cart lists the products that were added', async ({ app, data, shot }) => {
+    const td = data('SD-CART-01');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    const product1Price = (await app.products.productCardDetails(td.product1!)).price;
+    const product2Price = (await app.products.productCardDetails(td.product2!)).price;
+
+    // 2. Add both products named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+    await app.products.addToCart(td.product2!);
+
+    // 3. Click the cart icon.
+    await app.products.openCart();
+    await app.cart.waitUntilLoaded();
+    await shot.capture('Your Cart with two products');
+
+    expect.soft(await app.cart.heading()).toBe('Your Cart');
+    expect.soft(await app.cart.isProductListed(td.product1!)).toBe(true);
+    expect.soft(await app.cart.isProductListed(td.product2!)).toBe(true);
+    expect.soft(await app.cart.productQuantity(td.product1!)).toBe('1');
+    expect.soft(await app.cart.productQuantity(td.product2!)).toBe('1');
+    expect.soft(await app.cart.productPrice(td.product1!)).toBe(product1Price);
+    expect.soft(await app.cart.productPrice(td.product2!)).toBe(product2Price);
+  });
+});
