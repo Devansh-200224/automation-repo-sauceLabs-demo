@@ -105,4 +105,33 @@ test.describe('SD-CART — Swag Labs cart', () => {
 
     expect.soft(await app.products.cartCount()).toBe(1);
   });
+
+  test('SD-CART-05 Checkout from the cart opens the customer information form', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-CART-05');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Add the product named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+
+    // 3. Click the cart icon.
+    await app.products.openCart();
+    await app.cart.waitUntilLoaded();
+
+    // 4. Click Checkout.
+    await app.cart.checkout();
+    await app.checkoutInfo.waitUntilLoaded();
+    await shot.capture('Checkout Your Information form');
+
+    expect.soft(await app.checkoutInfo.heading()).toBe('Checkout: Your Information');
+    expect.soft(await app.checkoutInfo.isFirstNameShown()).toBe(true);
+    expect.soft(await app.checkoutInfo.isLastNameShown()).toBe(true);
+    expect.soft(await app.checkoutInfo.isPostalCodeShown()).toBe(true);
+  });
 });

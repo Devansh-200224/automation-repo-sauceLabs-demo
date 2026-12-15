@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { CartPage } from './cart/cart.page';
+import { CheckoutInfoPage } from './checkout/checkout-info.page';
 import { LoginPage } from './login/login.page';
 import { ProductDetailPage } from './products/product-detail.page';
 import { ProductsPage } from './products/products.page';
@@ -17,12 +18,14 @@ export class App {
   readonly products: ProductsPage;
   readonly productDetail: ProductDetailPage;
   readonly cart: CartPage;
+  readonly checkoutInfo: CheckoutInfoPage;
 
   constructor(readonly page: Page) {
     this.login = new LoginPage(page);
     this.products = new ProductsPage(page);
     this.productDetail = new ProductDetailPage(page);
     this.cart = new CartPage(page);
+    this.checkoutInfo = new CheckoutInfoPage(page);
   }
 
   /** Opens the application at its base URL on the sign-in page. */
