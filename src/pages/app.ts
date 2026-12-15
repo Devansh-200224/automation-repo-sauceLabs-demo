@@ -1,0 +1,26 @@
+import type { Page } from '@playwright/test';
+
+import { LoginPage } from './login/login.page';
+import { ProductsPage } from './products/products.page';
+
+/**
+ * The aggregator every test reaches pages through (`app.login`, `app.products`).
+ *
+ * REGISTRATION RITUAL — a new page object is dead code until both steps are
+ * done: add a `readonly` field here and construct it below, and re-export the
+ * class from `src/pages/index.ts`.
+ */
+export class App {
+  readonly login: LoginPage;
+  readonly products: ProductsPage;
+
+  constructor(readonly page: Page) {
+    this.login = new LoginPage(page);
+    this.products = new ProductsPage(page);
+  }
+
+  /** Opens the application at its base URL on the sign-in page. */
+  async open(): Promise<void> {
+    await this.login.open();
+  }
+}
