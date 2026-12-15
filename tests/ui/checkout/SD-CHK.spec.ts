@@ -196,4 +196,46 @@ test.describe('SD-CHK — Swag Labs checkout', () => {
     expect.soft(await app.checkoutOverview.tax()).toBe(`Tax: $${td.taxAmount}`);
     expect.soft(await app.checkoutOverview.total()).toBe(`Total: $${td.orderTotal}`);
   });
+
+  test('SD-CHK-07 Finish the order and return to the products page', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-CHK-07');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Add both products named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+    await app.products.addToCart(td.product2!);
+
+    // 3. Open the cart and click Checkout.
+    await app.products.openCart();
+    await app.cart.waitUntilLoaded();
+    await app.cart.checkout();
+    await app.checkoutInfo.waitUntilLoaded();
+
+    // 4. Enter the first name, last name and postal code from the data set and click Continue.
+    await app.checkoutInfo.enterCustomerInformation(td.firstName!, td.lastName!, td.postalCode!);
+    await app.checkoutInfo.continueCheckout();
+    await app.checkoutOverview.waitUntilLoaded();
+
+    // 5. Click Finish.
+    await app.checkoutOverview.finish();
+    await app.checkoutComplete.waitUntilLoaded();
+    await shot.capture('Checkout Complete');
+
+    expect.soft(await app.checkoutComplete.confirmationMessage()).toBe('Thank you for your order!');
+
+    // 6. Click Back Home.
+    await app.checkoutComplete.backHome();
+    await app.products.waitUntilLoaded();
+    await shot.capture('Products after Back Home');
+
+    expect.soft(await app.products.heading()).toBe('Products');
+    expect.soft(await app.products.isCartBadgeShown()).toBe(false);
+  });
 });
