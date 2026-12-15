@@ -127,4 +127,35 @@ test.describe('SD-CHK — Swag Labs checkout', () => {
 
     expect.soft(await app.checkoutInfo.errorText()).toBe('Error: Postal Code is required');
   });
+
+  test('SD-CHK-05 Cancel on the customer information form returns to the cart', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-CHK-05');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Add both products named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+    await app.products.addToCart(td.product2!);
+
+    // 3. Open the cart and click Checkout.
+    await app.products.openCart();
+    await app.cart.waitUntilLoaded();
+    await app.cart.checkout();
+    await app.checkoutInfo.waitUntilLoaded();
+
+    // 4. Click Cancel.
+    await app.checkoutInfo.cancel();
+    await app.cart.waitUntilLoaded();
+    await shot.capture('Your Cart after Cancel');
+
+    expect.soft(await app.cart.heading()).toBe('Your Cart');
+    expect.soft(await app.cart.isProductListed(td.product1!)).toBe(true);
+    expect.soft(await app.cart.isProductListed(td.product2!)).toBe(true);
+  });
 });
