@@ -22,4 +22,27 @@ test.describe('SD-MENU — Swag Labs side menu', () => {
     expect.soft(await app.menu.isOptionListed('Logout')).toBe(true);
     expect.soft(await app.menu.isOptionListed('Reset App State')).toBe(true);
   });
+
+  test('SD-MENU-02 Reset App State empties the cart', async ({ app, data, shot }) => {
+    const td = data('SD-MENU-02');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Add both products named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+    await app.products.addToCart(td.product2!);
+
+    // 3. Open the menu and click Reset App State.
+    await app.menu.open();
+    await app.menu.resetAppState();
+
+    // 4. Close the menu.
+    await app.menu.close();
+    await shot.capture('Products after Reset App State');
+
+    // DRIFT: sheet expects the cart badge gone; live keeps the badge after Reset App State.
+    expect.soft(await app.products.isCartBadgeShown()).toBe(false);
+  });
 });
