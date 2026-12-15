@@ -79,4 +79,30 @@ test.describe('SD-CART — Swag Labs cart', () => {
     expect.soft(await app.products.heading()).toBe('Products');
     expect.soft(await app.products.cartCount()).toBe(1);
   });
+
+  test('SD-CART-04 Cart contents survive navigation to a product detail page', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-CART-04');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Add the product named in the data set to the cart.
+    await app.products.addToCart(td.product1!);
+
+    // 3. Open any product detail page.
+    await app.products.openProduct(td.product1!);
+    await app.productDetail.waitUntilLoaded();
+
+    // 4. Click Back to products.
+    await app.productDetail.backToProductList();
+    await app.products.waitUntilLoaded();
+    await shot.capture('Products page after detail navigation');
+
+    expect.soft(await app.products.cartCount()).toBe(1);
+  });
 });
