@@ -1,3 +1,4 @@
+import { SLOW_SIGN_IN_TIMEOUT_MS } from '@config/constants';
 import { expect, test } from '@fixtures/test';
 
 test.describe('SD-LOGIN — Swag Labs sign-in', () => {
@@ -70,5 +71,15 @@ test.describe('SD-LOGIN — Swag Labs sign-in', () => {
     expect.soft(await app.login.isErrorShown()).toBe(false);
     expect.soft(await app.login.isErrorDismissButtonShown()).toBe(false);
     expect.soft(await app.login.isLoginFormUsable()).toBe(true);
+  });
+
+  test('SD-LOGIN-07 Slow performing account can still sign in', async ({ app, data, shot }) => {
+    const td = data('SD-LOGIN-07');
+
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded(SLOW_SIGN_IN_TIMEOUT_MS);
+    await shot.capture('Products page after slow sign in');
+
+    expect.soft(await app.products.heading()).toBe('Products');
   });
 });
