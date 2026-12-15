@@ -58,4 +58,17 @@ test.describe('SD-LOGIN — Swag Labs sign-in', () => {
 
     expect.soft(await app.login.errorText()).toBe('Epic sadface: Password is required');
   });
+
+  test('SD-LOGIN-06 Login error message can be dismissed', async ({ app, data, shot }) => {
+    const td = data('SD-LOGIN-06');
+
+    await app.login.signIn(td.loginRole);
+    expect.soft(await app.login.isErrorShown()).toBe(true);
+    await app.login.dismissError();
+    await shot.capture('Error message dismissed');
+
+    expect.soft(await app.login.isErrorShown()).toBe(false);
+    expect.soft(await app.login.isErrorDismissButtonShown()).toBe(false);
+    expect.soft(await app.login.isLoginFormUsable()).toBe(true);
+  });
 });
