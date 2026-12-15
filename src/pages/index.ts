@@ -4,5 +4,6 @@ export { CheckoutCompletePage } from './checkout/checkout-complete.page';
 export { CheckoutInfoPage } from './checkout/checkout-info.page';
 export { CheckoutOverviewPage } from './checkout/checkout-overview.page';
 export { LoginPage } from './login/login.page';
+export { SideMenuPage } from './menu/side-menu.page';
 export { ProductDetailPage } from './products/product-detail.page';
 export { ProductsPage } from './products/products.page';
