@@ -28,4 +28,16 @@ test.describe('SD-LOGIN — Swag Labs sign-in', () => {
       .toBe('Epic sadface: Sorry, this user has been locked out.');
     expect.soft(await app.login.isLoginButtonVisible()).toBe(true);
   });
+
+  test('SD-LOGIN-03 Sign in with a wrong password is rejected', async ({ app, data, shot }) => {
+    const td = data('SD-LOGIN-03');
+
+    await app.login.signIn(td.loginRole);
+    await shot.capture('Wrong password error');
+
+    expect
+      .soft(await app.login.errorText())
+      .toBe('Epic sadface: Username and password do not match any user in this service');
+    expect.soft(await app.login.isLoginButtonVisible()).toBe(true);
+  });
 });
