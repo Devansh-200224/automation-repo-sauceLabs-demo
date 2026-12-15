@@ -45,4 +45,32 @@ test.describe('SD-MENU — Swag Labs side menu', () => {
     // DRIFT: sheet expects the cart badge gone; live keeps the badge after Reset App State.
     expect.soft(await app.products.isCartBadgeShown()).toBe(false);
   });
+
+  test('SD-MENU-03 Logout ends the session and blocks direct page access', async ({
+    app,
+    data,
+    shot,
+  }) => {
+    const td = data('SD-MENU-03');
+
+    // 1. Sign in with the account from the data set.
+    await app.login.signIn(td.loginRole);
+    await app.products.waitUntilLoaded();
+
+    // 2. Open the menu and click Logout.
+    await app.menu.open();
+    await app.menu.logout();
+    await shot.capture('Login after logout');
+
+    expect.soft(await app.login.isLoginButtonVisible()).toBe(true);
+
+    // 3. Open the products page URL directly in the browser.
+    await app.products.openDirectly();
+    await shot.capture('Login after direct inventory URL');
+
+    expect.soft(await app.login.isLoginButtonVisible()).toBe(true);
+    expect
+      .soft(await app.login.errorText())
+      .toBe("Epic sadface: You can only access '/inventory.html' when you are logged in.");
+  });
 });

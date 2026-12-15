@@ -28,6 +28,11 @@ export class ProductsPage {
     await this.title.waitFor({ state: 'visible', timeout });
   }
 
+  /** Opens the products list URL directly (used after logout to prove the session gate). */
+  async openDirectly(): Promise<void> {
+    await this.page.goto('/inventory.html');
+  }
+
   async heading(): Promise<string> {
     return normalizeText(await this.title.textContent());
   }
